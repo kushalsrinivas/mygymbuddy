@@ -1,98 +1,259 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { Screen } from '@/components/ui/Screen';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Typography, Spacing } from '@/constants/theme';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  return (
+    <Screen safeArea>
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.greeting}>Welcome back</Text>
+            <Text style={styles.name}>Ready to crush it?</Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => router.push('/settings/reminders')}
+            style={styles.notificationButton}
+          >
+            <Ionicons name="notifications-outline" size={24} color={Colors.black} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Current Streak */}
+        <Card variant="elevated" style={styles.streakCard}>
+          <View style={styles.streakContent}>
+            <View>
+              <Text style={styles.streakNumber}>7</Text>
+              <Text style={styles.streakLabel}>Day Streak</Text>
+            </View>
+            <View style={styles.streakDivider} />
+            <View>
+              <Text style={styles.streakNumber}>12</Text>
+              <Text style={styles.streakLabel}>Workouts</Text>
+            </View>
+            <View style={styles.streakDivider} />
+            <View>
+              <Text style={styles.streakNumber}>4.2k</Text>
+              <Text style={styles.streakLabel}>Total kg</Text>
+            </View>
+          </View>
+        </Card>
+
+        {/* Quick Actions */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Quick Actions</Text>
+          <View style={styles.actionsGrid}>
+            <Card
+              variant="outlined"
+              onPress={() => router.push('/workouts/start')}
+              style={styles.actionCard}
+            >
+              <Ionicons name="play-circle-outline" size={32} color={Colors.black} />
+              <Text style={styles.actionText}>Start Workout</Text>
+            </Card>
+            <Card
+              variant="outlined"
+              onPress={() => router.push('/log/weight')}
+              style={styles.actionCard}
+            >
+              <Ionicons name="scale-outline" size={32} color={Colors.black} />
+              <Text style={styles.actionText}>Log Weight</Text>
+            </Card>
+          </View>
+        </View>
+
+        {/* Recent Workouts */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Recent Workouts</Text>
+            <TouchableOpacity onPress={() => router.push('/workouts/history')}>
+              <Text style={styles.seeAll}>See All</Text>
+            </TouchableOpacity>
+          </View>
+          
+          <Card variant="outlined" style={styles.workoutCard}>
+            <View style={styles.workoutHeader}>
+              <Text style={styles.workoutName}>Upper Body Power</Text>
+              <Text style={styles.workoutDate}>Today, 8:30 AM</Text>
+            </View>
+            <Text style={styles.workoutStats}>5 exercises • 45 min • 2,450 kg</Text>
+          </Card>
+
+          <Card variant="outlined" style={styles.workoutCard}>
+            <View style={styles.workoutHeader}>
+              <Text style={styles.workoutName}>Leg Day</Text>
+              <Text style={styles.workoutDate}>Yesterday, 6:00 PM</Text>
+            </View>
+            <Text style={styles.workoutStats}>6 exercises • 52 min • 3,200 kg</Text>
+          </Card>
+        </View>
+
+        {/* Today's Progress */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Today's Goal</Text>
+          <Card variant="outlined" style={styles.goalCard}>
+            <View style={styles.goalHeader}>
+              <Text style={styles.goalText}>Weekly Workout Goal</Text>
+              <Text style={styles.goalProgress}>3 / 5</Text>
+            </View>
+            <View style={styles.progressBar}>
+              <View style={[styles.progressFill, { width: '60%' }]} />
+            </View>
+          </Card>
+        </View>
+      </ScrollView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+  },
+  header: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
+    padding: Spacing.xl,
+    paddingBottom: Spacing.lg,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  greeting: {
+    fontSize: Typography.fontSize.base,
+    color: Colors.text.secondary,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  name: {
+    fontSize: Typography.fontSize['2xl'],
+    fontWeight: Typography.fontWeight.bold,
+    color: Colors.black,
+    marginTop: 4,
+  },
+  notificationButton: {
+    padding: Spacing.sm,
+  },
+  streakCard: {
+    marginHorizontal: Spacing.xl,
+    marginBottom: Spacing.xl,
+  },
+  streakContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingVertical: Spacing.sm,
+  },
+  streakNumber: {
+    fontSize: Typography.fontSize['3xl'],
+    fontWeight: Typography.fontWeight.bold,
+    color: Colors.black,
+    textAlign: 'center',
+  },
+  streakLabel: {
+    fontSize: Typography.fontSize.sm,
+    color: Colors.text.secondary,
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  streakDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: Colors.border,
+  },
+  section: {
+    paddingHorizontal: Spacing.xl,
+    marginBottom: Spacing.xl,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+  },
+  sectionTitle: {
+    fontSize: Typography.fontSize.lg,
+    fontWeight: Typography.fontWeight.semibold,
+    color: Colors.black,
+  },
+  seeAll: {
+    fontSize: Typography.fontSize.sm,
+    color: Colors.text.secondary,
+  },
+  actionsGrid: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+  },
+  actionCard: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: Spacing.lg,
+  },
+  actionText: {
+    fontSize: Typography.fontSize.sm,
+    fontWeight: Typography.fontWeight.medium,
+    color: Colors.black,
+    marginTop: Spacing.sm,
+  },
+  workoutCard: {
+    marginBottom: Spacing.sm,
+  },
+  workoutHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.xs,
+  },
+  workoutName: {
+    fontSize: Typography.fontSize.base,
+    fontWeight: Typography.fontWeight.semibold,
+    color: Colors.black,
+  },
+  workoutDate: {
+    fontSize: Typography.fontSize.sm,
+    color: Colors.text.tertiary,
+  },
+  workoutStats: {
+    fontSize: Typography.fontSize.sm,
+    color: Colors.text.secondary,
+  },
+  goalCard: {
+    padding: Spacing.lg,
+  },
+  goalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+  },
+  goalText: {
+    fontSize: Typography.fontSize.base,
+    fontWeight: Typography.fontWeight.medium,
+    color: Colors.black,
+  },
+  goalProgress: {
+    fontSize: Typography.fontSize.lg,
+    fontWeight: Typography.fontWeight.bold,
+    color: Colors.black,
+  },
+  progressBar: {
+    height: 8,
+    backgroundColor: Colors.gray[200],
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: Colors.black,
   },
 });
